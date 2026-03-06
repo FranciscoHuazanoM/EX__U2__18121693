@@ -48,12 +48,32 @@ def add_post():
         new_post = Post(title=title, content=content, category_id=category_id)
         db.session.add(new_post)
         db.session.commit()
-
         return redirect(url_for('index'))
     
-    #Aqui sigue si es GET
     categories = Category.query.all()
     return render_template('create_post.html', categories=categories)
+
+#Actualizar post
+@app.route('/post/update/<int:id>', methods=['GET','POST'])
+def update_post(id):
+    post = Post.query.get(id)
+    if request.method == 'POST':
+        post.title = request.form['title']
+        post.category_id = request.form['category_id']
+        post.content = request.form['content']
+        db.session.commit()
+        return redirect(url_for('index'))
+    
+    categories = Category.query.all()
+    return render_template('update_post.html', post=post, categories=categories)
+
+#Eliminar post
+@app.route('/post/delete/<int:id>')
+def delete_post(id):
+    post = Post.query.get(id)
+    db.session.delete(post)
+    db.session.commit()
+    return redirect(url_for('index'))
 
 if __name__ == '__main__':
     app.run(debug=True)
